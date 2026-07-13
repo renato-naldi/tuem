@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estrela da Manhã — Registro de Atendimento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night: #12182B;
+    --night-deep: #0B0F1D;
+    --gold: #C9A24D;
+    --gold-soft: #D9BC7C;
+    --ivory: #F3EEE0;
+    --teal: #23473B;
+    --plum: #4B3556;
+    --line: rgba(201,162,77,0.28);
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: radial-gradient(ellipse at 50% -10%, #1A2238 0%, var(--night) 45%, var(--night-deep) 100%);
+    color: var(--ivory);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page{
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 5rem 1.75rem 6rem;
+  }
+
+  /* ---------- Hero / signature star ---------- */
+  .hero{ text-align:center; margin-bottom: 3.5rem; }
+  .star-wrap{
+    position: relative;
+    width: 140px; height: 140px;
+    margin: 0 auto 1.75rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .star-wrap svg{ position:relative; z-index:2; }
+  .glow{
+    position:absolute; inset:0;
+    border-radius:50%;
+    background: radial-gradient(circle, rgba(201,162,77,0.35) 0%, rgba(201,162,77,0) 70%);
+    animation: breathe 4.5s ease-in-out infinite;
+  }
+  @keyframes breathe{
+    0%,100%{ transform: scale(0.85); opacity: 0.65; }
+    50%{ transform: scale(1.15); opacity: 1; }
+  }
+  .ray{
+    transform-origin: 70px 70px;
+    animation: flicker 3.6s ease-in-out infinite;
+  }
+  .ray:nth-child(odd){ animation-delay: -1.2s; }
+  .ray:nth-child(3n){ animation-delay: -2.1s; }
+  @keyframes flicker{
+    0%,100%{ opacity:0.35; }
+    50%{ opacity:0.9; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .glow, .ray{ animation: none; opacity: 0.7; }
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+    margin: 0 0 0.6rem;
+  }
+  h1{
+    font-family:'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: clamp(2.1rem, 5vw, 2.9rem);
+    letter-spacing: 0.01em;
+    margin: 0 0 0.75rem;
+    color: var(--ivory);
+  }
+  .hero p{
+    max-width: 480px;
+    margin: 0 auto;
+    color: rgba(243,238,224,0.72);
+    font-size: 15px;
+  }
+
+  .divider{
+    display:flex; align-items:center; gap:14px;
+    margin: 3rem 0;
+    color: var(--gold);
+  }
+  .divider::before, .divider::after{
+    content:'';
+    flex:1; height:1px;
+    background: linear-gradient(90deg, transparent, var(--line), transparent);
+  }
+  .divider svg{ flex-shrink:0; }
+
+  /* ---------- Welcome message ---------- */
+  .welcome{
+    font-family:'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-style: italic;
+    line-height: 1.85;
+    color: #E9E2CC;
+    text-align: center;
+    padding: 0 0.5rem;
+  }
+  .welcome strong{
+    font-style: normal;
+    font-weight: 600;
+    color: var(--gold-soft);
+  }
+
+  /* ---------- Section label ---------- */
+  .section-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+    margin: 0 0 1.5rem;
+    text-align:center;
+  }
+
+  /* ---------- Record card ---------- */
+  .record{
+    background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.015));
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 2.25rem 2rem;
+  }
+  .field{
+    padding: 1.35rem 0;
+    border-bottom: 1px solid rgba(201,162,77,0.14);
+  }
+  .field:first-child{ padding-top: 0; }
+  .field:last-child{ border-bottom:none; padding-bottom:0; }
+
+  .field-required::after{
+    content: '*';
+    color: var(--gold);
+    margin-left: 4px;
+  }
+  .field-name{
+    font-family:'Cormorant Garamond', serif;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--ivory);
+    margin: 0 0 0.35rem;
+  }
+  .field-hint{
+    font-size: 13.5px;
+    color: rgba(243,238,224,0.5);
+    margin: 0 0 0.85rem;
+    font-style: italic;
+  }
+
+  .pills{ display:flex; flex-wrap:wrap; gap:8px; }
+  .pill{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(201,162,77,0.35);
+    color: rgba(243,238,224,0.8);
+    background: rgba(201,162,77,0.06);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+  }
+  .pill:hover{ border-color: var(--gold-soft); }
+  .pill:active{ transform: scale(0.97); }
+  .pill.selected{
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--night);
+    font-weight: 500;
+  }
+  .pill.c-teal{ border-color: rgba(88,168,140,0.4); background: rgba(35,71,59,0.35); color:#BFE3D3; }
+  .pill.c-teal.selected{ background:#58A88C; border-color:#58A88C; color:#0B1F19; }
+  .pill.c-plum{ border-color: rgba(150,110,175,0.4); background: rgba(75,53,86,0.4); color:#D8C4E6; }
+  .pill.c-plum.selected{ background:#966EAF; border-color:#966EAF; color:#211326; }
+
+  input[type="date"]{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 13px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 8px 12px;
+    color: var(--ivory);
+    color-scheme: dark;
+  }
+  input[type="date"]:focus{ outline: none; border-color: var(--gold-soft); }
+
+  .obs-box{
+    width: 100%;
+    resize: vertical;
+    min-height: 64px;
+    border: 1px dashed rgba(201,162,77,0.3);
+    border-radius: 3px;
+    padding: 0.85rem 1rem;
+    font-family: 'Jost', sans-serif;
+    font-size: 13px;
+    color: var(--ivory);
+    background: rgba(255,255,255,0.02);
+  }
+  .obs-box::placeholder{ color: rgba(243,238,224,0.4); font-style: italic; }
+  .obs-box:focus{ outline:none; border-color: var(--gold-soft); border-style: solid; }
+  .obs-box:disabled{ opacity: 0.35; }
+
+  .stars{ display:flex; gap:6px; }
+  .star-btn{
+    background:none; border:none; padding:2px; cursor:pointer; line-height:0;
+  }
+  .stars svg{ width:22px; height:22px; transition: fill 0.15s ease, transform 0.1s ease; }
+  .star-btn:hover svg, .star-btn.filled svg{ fill: #C9A24D; }
+  .star-btn:active svg{ transform: scale(0.9); }
+
+  .field.invalid .field-name{ color: #E38B8B; }
+  .field.invalid .pills{ animation: shake 0.3s ease; }
+  @keyframes shake{
+    0%,100%{ transform: translateX(0); }
+    25%{ transform: translateX(-4px); }
+    75%{ transform: translateX(4px); }
+  }
+
+  .save-row{ text-align:center; margin-top: 2rem; }
+  .save-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    background: transparent;
+    color: var(--gold-soft);
+    border: 1px solid var(--gold);
+    padding: 11px 24px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .save-btn:hover{ background: rgba(201,162,77,0.12); }
+  .save-msg{
+    margin-top: 0.85rem;
+    font-size: 13px;
+    color: rgba(243,238,224,0.55);
+    min-height: 18px;
+  }
+
+  .summary{
+    display:none;
+    margin-top: 2rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1.5rem 1.75rem;
+    background: rgba(255,255,255,0.025);
+  }
+  .summary.show{ display:block; }
+  .summary h3{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-soft);
+    margin: 0 0 1rem;
+  }
+  .summary pre{
+    white-space: pre-wrap;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: rgba(243,238,224,0.85);
+    margin: 0 0 1rem;
+  }
+  .copy-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    background: rgba(201,162,77,0.1);
+    color: var(--gold-soft);
+    border: 1px solid rgba(201,162,77,0.35);
+    padding: 7px 14px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .copy-btn:hover{ background: rgba(201,162,77,0.18); }
+
+  .summary-actions{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .send-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    background: var(--gold);
+    color: var(--night);
+    border: 1px solid var(--gold);
+    padding: 7px 16px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .send-btn:hover{ background: var(--gold-soft); }
+  .send-btn:disabled{ opacity: 0.5; cursor: default; }
+  .send-status{
+    font-size: 12px;
+    margin: 0.75rem 0 0;
+    min-height: 16px;
+  }
+  .send-status.ok{ color: #9FD3B5; }
+  .send-status.err{ color: #E38B8B; }
+  .send-status.pending{ color: rgba(243,238,224,0.55); }
+
+  /* ---------- Closing ---------- */
+  .closing{
+    text-align:center;
+    margin-top: 3.5rem;
+  }
+  .closing p{
+    font-family:'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1.8;
+    color: #E9E2CC;
+    margin: 0 0 0.5rem;
+  }
+  .closing .axe{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-top: 1.25rem;
+  }
+
+  .cta-row{
+    text-align:center;
+    margin-top: 2.75rem;
+  }
+  .cta{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    color: var(--night);
+    background: var(--gold-soft);
+    text-decoration:none;
+    padding: 11px 22px;
+    border-radius: 3px;
+    transition: background 0.2s ease;
+  }
+  .cta:hover{ background: var(--gold); }
+
+  footer{
+    text-align:center;
+    margin-top: 3.5rem;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: rgba(243,238,224,0.3);
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 480px){
+    .page{ padding: 3.5rem 1.25rem 4rem; }
+    .record{ padding: 1.5rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hero">
+    <div class="star-wrap">
+      <div class="glow"></div>
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <g stroke="#C9A24D" stroke-width="1.1" stroke-linecap="round">
+          <line class="ray" x1="70" y1="18" x2="70" y2="34"/>
+          <line class="ray" x1="70" y1="106" x2="70" y2="122"/>
+          <line class="ray" x1="18" y1="70" x2="34" y2="70"/>
+          <line class="ray" x1="106" y1="70" x2="122" y2="70"/>
+          <line class="ray" x1="34" y1="34" x2="45" y2="45"/>
+          <line class="ray" x1="95" y1="95" x2="106" y2="106"/>
+          <line class="ray" x1="106" y1="34" x2="95" y2="45"/>
+          <line class="ray" x1="45" y1="95" x2="34" y2="106"/>
+        </g>
+        <path d="M70 46 L77 63 L95 70 L77 77 L70 94 L63 77 L45 70 L63 63 Z"
+              fill="#12182B" stroke="#D9BC7C" stroke-width="1.4" stroke-linejoin="round"/>
+        <circle cx="70" cy="70" r="3.5" fill="#D9BC7C"/>
+      </svg>
+    </div>
+    <p class="eyebrow">T U Estrela da Manhã</p>
+    <h1>Mensagem de boas&#8209;vindas e agradecimento</h1>
+    <p>Registro do formulário de escuta enviado a quem participou do atendimento.</p>
+  </div>
+
+  <p class="welcome">
+    A nossa <strong>T U Estrela da Manhã</strong> agradece, de coração, a sua presença.
+    Sua vinda fortalece a corrente, honra a espiritualidade e reafirma a confiança
+    depositada neste trabalho de fé, caridade e amor.<br><br>
+    Que você tenha se sentido acolhido(a), amparado(a) e em sintonia com as energias
+    que aqui se manifestaram para o bem.
+  </p>
+
+  <div class="divider">
+    <svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 0 L9 5 L14 7 L9 9 L7 14 L5 9 L0 7 L5 5 Z" fill="#C9A24D"/></svg>
+  </div>
+
+  <p class="section-label">Registro do atendimento</p>
+
+  <div class="record">
+
+    <div class="field" id="field-date-wrap">
+      <p class="field-name field-required">Data do atendimento</p>
+      <p class="field-hint">Coloque a data do atendimento referente à resposta realizada.</p>
+      <input type="date" id="field-date">
+    </div>
+
+    <div class="field" id="field-firstTime">
+      <p class="field-name">É a primeira vez?</p>
+      <div class="pills" data-group="firstTime">
+        <button type="button" class="pill">Sim</button>
+        <button type="button" class="pill">Não</button>
+      </div>
+    </div>
+
+    <div class="field" id="field-experience">
+      <p class="field-name field-required">Experiência no trabalho</p>
+      <div class="pills" data-group="experience">
+        <button type="button" class="pill">Ótima</button>
+        <button type="button" class="pill">Boa</button>
+        <button type="button" class="pill">Regular</button>
+        <button type="button" class="pill">Precisa melhorar</button>
+      </div>
+    </div>
+
+    <div class="field" id="field-feeling">
+      <p class="field-name field-required">Sentimento durante o atendimento</p>
+      <div class="pills" data-group="feeling">
+        <button type="button" class="pill c-teal">Acolhido(a)</button>
+        <button type="button" class="pill c-teal">Amparado(a)</button>
+        <button type="button" class="pill c-teal">Em sintonia</button>
+        <button type="button" class="pill c-teal">Indiferente</button>
+      </div>
+    </div>
+
+    <div class="field" id="field-doubts">
+      <p class="field-name field-required">Dúvidas</p>
+      <div class="pills" data-group="doubts" style="margin-bottom:0.85rem;">
+        <button type="button" class="pill c-plum">Não fiquei com dúvidas</button>
+        <button type="button" class="pill c-plum">Fiquei com algumas dúvidas</button>
+      </div>
+      <textarea class="obs-box" id="field-doubts-detail" placeholder="Conte qual foi a dúvida" disabled></textarea>
+    </div>
+
+    <div class="field" id="field-suggestions">
+      <p class="field-name field-required">Sugestões de melhoria</p>
+      <div class="pills" data-group="suggestions" style="margin-bottom:0.85rem;">
+        <button type="button" class="pill">Sim</button>
+        <button type="button" class="pill">Não</button>
+      </div>
+      <textarea class="obs-box" id="field-obs" placeholder="Sua resposta" disabled></textarea>
+    </div>
+
+    <div class="field">
+      <p class="field-name">Avaliação geral</p>
+      <div class="stars" id="stars">
+        <button type="button" class="star-btn" data-value="1" aria-label="1 estrela"><svg viewBox="0 0 24 24" fill="none" stroke="#C9A24D" stroke-width="1.4"><path d="M12 2 L14.7 9 L22 9.5 L16.5 14.2 L18.2 21.5 L12 17.6 L5.8 21.5 L7.5 14.2 L2 9.5 L9.3 9 Z"/></svg></button>
+        <button type="button" class="star-btn" data-value="2" aria-label="2 estrelas"><svg viewBox="0 0 24 24" fill="none" stroke="#C9A24D" stroke-width="1.4"><path d="M12 2 L14.7 9 L22 9.5 L16.5 14.2 L18.2 21.5 L12 17.6 L5.8 21.5 L7.5 14.2 L2 9.5 L9.3 9 Z"/></svg></button>
+        <button type="button" class="star-btn" data-value="3" aria-label="3 estrelas"><svg viewBox="0 0 24 24" fill="none" stroke="#C9A24D" stroke-width="1.4"><path d="M12 2 L14.7 9 L22 9.5 L16.5 14.2 L18.2 21.5 L12 17.6 L5.8 21.5 L7.5 14.2 L2 9.5 L9.3 9 Z"/></svg></button>
+        <button type="button" class="star-btn" data-value="4" aria-label="4 estrelas"><svg viewBox="0 0 24 24" fill="none" stroke="#C9A24D" stroke-width="1.4"><path d="M12 2 L14.7 9 L22 9.5 L16.5 14.2 L18.2 21.5 L12 17.6 L5.8 21.5 L7.5 14.2 L2 9.5 L9.3 9 Z"/></svg></button>
+        <button type="button" class="star-btn" data-value="5" aria-label="5 estrelas"><svg viewBox="0 0 24 24" fill="none" stroke="#C9A24D" stroke-width="1.4"><path d="M12 2 L14.7 9 L22 9.5 L16.5 14.2 L18.2 21.5 L12 17.6 L5.8 21.5 L7.5 14.2 L2 9.5 L9.3 9 Z"/></svg></button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="save-row">
+    <button type="button" class="save-btn" id="save-btn">Gerar resumo do registro</button>
+    <p class="save-msg" id="save-msg"></p>
+  </div>
+
+  <div class="summary" id="summary">
+    <h3>Resumo gerado</h3>
+    <pre id="summary-text"></pre>
+    <div class="summary-actions">
+      <button type="button" class="copy-btn" id="copy-btn">Copiar resumo</button>
+      <button type="button" class="send-btn" id="send-btn">Enviar registro</button>
+    </div>
+    <p class="send-status" id="send-status"></p>
+  </div>
+
+  <div class="closing">
+    <p>Gratidão pela confiança.<br>Que Oxalá lhe acompanhe, proteja e guie seus caminhos.</p>
+    <p class="axe">Axé</p>
+  </div>
+
+  <footer>Terreiro Estrela da Manhã &middot; formulário de escuta</footer>
+
+</div>
+
+<script>
+(function(){
+  // Cole aqui a URL do seu deployment do Google Apps Script (veja instruções enviadas junto com este arquivo).
+  var SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxDUZd02AAC8dqX14wpjGUDIxpAD15oQxFbYccJ5D7DsHgbTIKd50oLz8z8RvEvqPRh_g/exec";
+
+  var state = { experience:null, feeling:null, doubts:null, suggestions:null, rating:0, firstTime:'Não' };
+  var lastPayload = null;
+
+  document.querySelectorAll('.pills').forEach(function(group){
+    var key = group.getAttribute('data-group');
+    group.querySelectorAll('.pill').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        group.querySelectorAll('.pill').forEach(function(b){ b.classList.remove('selected'); });
+        btn.classList.add('selected');
+        state[key] = btn.textContent.trim();
+        group.closest('.field').classList.remove('invalid');
+
+        if(key === 'suggestions'){
+          var obs = document.getElementById('field-obs');
+          if(state.suggestions === 'Sim'){
+            obs.disabled = false;
+            obs.focus();
+          } else {
+            obs.disabled = true;
+            obs.value = '';
+          }
+        }
+
+        if(key === 'doubts'){
+          var doubtsDetail = document.getElementById('field-doubts-detail');
+          if(state.doubts === 'Fiquei com algumas dúvidas'){
+            doubtsDetail.disabled = false;
+            doubtsDetail.focus();
+          } else {
+            doubtsDetail.disabled = true;
+            doubtsDetail.value = '';
+          }
+        }
+      });
+    });
+  });
+
+  document.querySelectorAll('[data-group="firstTime"] .pill').forEach(function(btn){
+    if(btn.textContent.trim() === 'Não') btn.classList.add('selected');
+  });
+
+  var starButtons = document.querySelectorAll('.star-btn');
+  starButtons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      state.rating = parseInt(btn.getAttribute('data-value'), 10);
+      paintStars(state.rating);
+    });
+    btn.addEventListener('mouseenter', function(){
+      paintStars(parseInt(btn.getAttribute('data-value'), 10));
+    });
+  });
+  document.getElementById('stars').addEventListener('mouseleave', function(){
+    paintStars(state.rating);
+  });
+  function paintStars(n){
+    starButtons.forEach(function(b){
+      var v = parseInt(b.getAttribute('data-value'), 10);
+      b.classList.toggle('filled', v <= n);
+    });
+  }
+
+  var dateInput = document.getElementById('field-date');
+  var todayISO = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD no fuso local
+  dateInput.setAttribute('max', todayISO);
+
+  dateInput.addEventListener('change', function(){
+    document.getElementById('field-date-wrap').classList.remove('invalid');
+    if(dateInput.value > todayISO){
+      dateInput.value = '';
+      document.getElementById('save-msg').textContent = 'A data do atendimento não pode ser futura.';
+      document.getElementById('save-msg').style.color = '#E38B8B';
+      document.getElementById('field-date-wrap').classList.add('invalid');
+    }
+  });
+
+  document.getElementById('save-btn').addEventListener('click', function(){
+    var dateVal = document.getElementById('field-date').value;
+    var missing = [];
+
+    var dateInvalid = !dateVal || dateVal > todayISO;
+    document.getElementById('field-date-wrap').classList.toggle('invalid', dateInvalid);
+    if(!dateVal) missing.push('Data do atendimento');
+    else if(dateVal > todayISO) missing.push('Data do atendimento (não pode ser futura)');
+
+    ['experience','feeling','doubts','suggestions'].forEach(function(key){
+      var wrap = document.getElementById('field-' + key);
+      var ok = !!state[key];
+      wrap.classList.toggle('invalid', !ok);
+      if(!ok) missing.push(wrap.querySelector('.field-name').textContent.replace('*',''));
+    });
+
+    var msg = document.getElementById('save-msg');
+    if(missing.length){
+      msg.textContent = 'Preencha os campos obrigatórios: ' + missing.join(', ') + '.';
+      msg.style.color = '#E38B8B';
+      document.getElementById('summary').classList.remove('show');
+      return;
+    }
+
+    msg.textContent = '';
+    var obs = document.getElementById('field-obs').value.trim();
+    var doubtsDetail = document.getElementById('field-doubts-detail').value.trim();
+    var dateFormatted = new Date(dateVal + 'T00:00:00').toLocaleDateString('pt-BR');
+
+    var lines = [
+      'Data do atendimento: ' + dateFormatted,
+      'Primeira vez: ' + state.firstTime,
+      'Experiência no trabalho: ' + state.experience,
+      'Sentimento durante o atendimento: ' + state.feeling,
+      'Dúvidas: ' + state.doubts + (state.doubts === 'Fiquei com algumas dúvidas' ? ' — ' + (doubtsDetail || '(sem detalhe)') : ''),
+      'Sugestões de melhoria: ' + state.suggestions + (state.suggestions === 'Sim' ? ' — ' + (obs || '(sem observação)') : ''),
+      'Avaliação geral: ' + (state.rating ? state.rating + '/5' : 'não avaliada')
+    ];
+
+    document.getElementById('summary-text').textContent = lines.join('\n');
+    document.getElementById('summary').classList.add('show');
+    document.getElementById('summary').scrollIntoView({ behavior:'smooth', block:'center' });
+
+    lastPayload = {
+      data: dateFormatted,
+      primeiraVez: state.firstTime,
+      experiencia: state.experience,
+      sentimento: state.feeling,
+      duvidas: state.doubts,
+      detalheDuvida: state.doubts === 'Fiquei com algumas dúvidas' ? doubtsDetail : '',
+      sugestoes: state.suggestions,
+      observacao: obs || '',
+      avaliacao: state.rating || ''
+    };
+    document.getElementById('send-status').textContent = '';
+    document.getElementById('send-status').className = 'send-status';
+    document.getElementById('send-btn').disabled = false;
+  });
+
+  document.getElementById('send-btn').addEventListener('click', function(){
+    var status = document.getElementById('send-status');
+    var btn = document.getElementById('send-btn');
+
+    if(!lastPayload){
+      status.textContent = 'Gere o resumo antes de enviar.';
+      status.className = 'send-status err';
+      return;
+    }
+    if(!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL.indexOf('COLE_AQUI') === 0){
+      status.textContent = 'Envio ainda não configurado: cole a URL do Apps Script no código da página.';
+      status.className = 'send-status err';
+      return;
+    }
+
+    btn.disabled = true;
+    status.textContent = 'Enviando…';
+    status.className = 'send-status pending';
+
+    fetch(SHEET_WEBHOOK_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(lastPayload)
+    }).then(function(){
+      status.textContent = 'Registro enviado à planilha.';
+      status.className = 'send-status ok';
+    }).catch(function(){
+      status.textContent = 'Não foi possível enviar. Verifique sua conexão e tente novamente.';
+      status.className = 'send-status err';
+      btn.disabled = false;
+    });
+  });
+
+  document.getElementById('copy-btn').addEventListener('click', function(){
+    var text = document.getElementById('summary-text').textContent;
+    navigator.clipboard.writeText(text).then(function(){
+      var btn = document.getElementById('copy-btn');
+      var original = btn.textContent;
+      btn.textContent = 'Copiado';
+      setTimeout(function(){ btn.textContent = original; }, 1600);
+    });
+  });
+})();
+</script>
+</body>
+</html>
